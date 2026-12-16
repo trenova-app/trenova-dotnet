@@ -1,0 +1,111 @@
+name: SDK release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: mkdir artifacts
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: python3 tests/smoke.py
+      - run: dotnet pack -c Release -o artifacts
+      - run: test -f "artifacts/Trenova.Sdk.$(cat version.txt).nupkg"
+      - name: Check the package version
+        run: |
+          version=$(cat version.txt)
+          expected=$(jq -r '.["."]' .release-please-manifest.json)
+          if [[ "$expected" == 0.0.0 ]]; then expected=$(jq -r '."initial-version"' release-please-config.json); fi
+          test "$version" = "$expected"
+          echo "v$version" > release-tag
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: package
+          path: |
+            artifacts/*
+            release-tag
+          if-no-files-found: error
+          overwrite: true
+
+  release:
+    needs: verify
+    if: github.repository == 'trenova-app/trenova-dotnet' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      tag: ${{ steps.attach.outputs.tag }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        if: github.ref == 'refs/heads/main'
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - uses: actions/download-artifact@v4
+        if: steps.release.outputs.release_created == 'true' || github.ref_type == 'tag'
+        with:
+          name: package
+      - id: attach
+        if: steps.release.outputs.release_created == 'true' || github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag_name || github.ref_name }}
+        run: |
+          test "$TAG" = "$(cat release-tag)"
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          assets=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for file in artifacts/*; do
+            if ! grep -Fxq "$(basename "$file")" <<< "$assets"; then
+              gh release upload "$TAG" "$file"
+            fi
+          done
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  nuget:
+    needs: release
+    if: needs.release.outputs.tag && vars.SDK_PUBLISH_NUGET == 'true'
+    runs-on: ubuntu-24.04
+    environment: sdk-nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.nupkg'
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push ./*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
