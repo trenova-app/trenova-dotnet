@@ -5,10 +5,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RepositoryUrl>https://github.com/trenova-app/trenova-dotnet</RepositoryUrl>
     <PackageId>Trenova.Sdk</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Description>Typed bearer API client for Trenova</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
-  <ItemGroup><Compile Remove="tests/**/*.cs" /></ItemGroup>
-  <ItemGroup><None Include="README.md" Pack="true" PackagePath="/" /></ItemGroup>
+  <ItemGroup><Compile Remove="tests/**/*.cs"/></ItemGroup>
+  <ItemGroup><None Include="README.md" Pack="true" PackagePath="/"/></ItemGroup>
 </Project>
