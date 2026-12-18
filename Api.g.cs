@@ -27,12 +27,14 @@ public sealed class TrenovaClient : IDisposable
     public EquipmentTypesApi EquipmentTypes { get; }
     public TractorsApi Tractors { get; }
     public TrailersApi Trailers { get; }
+    public AccessorialChargesApi AccessorialCharges { get; }
     public ServiceTypesApi ServiceTypes { get; }
     public WorkersApi Workers { get; }
     public DispatchApi Dispatch { get; }
     public FormulaLibrariesApi FormulaLibraries { get; }
     public RateMatricesApi RateMatrices { get; }
     public FormulaTemplatesApi FormulaTemplates { get; }
+    public ShipmentControlsApi ShipmentControls { get; }
     public ShipmentsApi Shipments { get; }
     public ShipmentTypesApi ShipmentTypes { get; }
     public TagGroupsApi TagGroups { get; }
@@ -69,12 +71,14 @@ public sealed class TrenovaClient : IDisposable
         EquipmentTypes = new(transport);
         Tractors = new(transport);
         Trailers = new(transport);
+        AccessorialCharges = new(transport);
         ServiceTypes = new(transport);
         Workers = new(transport);
         Dispatch = new(transport);
         FormulaLibraries = new(transport);
         RateMatrices = new(transport);
         FormulaTemplates = new(transport);
+        ShipmentControls = new(transport);
         Shipments = new(transport);
         ShipmentTypes = new(transport);
         TagGroups = new(transport);
@@ -903,6 +907,58 @@ public sealed class TrailersApi
         transport.Call<CursorTrailerPage>("POST", $"/api/v1/tms/trailers/bulk-update", null, body, true, idempotencyKey, cancellationToken);
 }
 
+public sealed class AccessorialChargesApi
+{
+    private readonly Transport transport;
+    internal AccessorialChargesApi(Transport transport) => this.transport = transport;
+    // List accessorial charges (accessorial_charge:read)
+    public Task<CursorAccessorialChargePage> ListAsync(ListAccessorialChargesQuery? query = null, CancellationToken cancellationToken = default) =>
+        transport.Call<CursorAccessorialChargePage>("GET", $"/api/v1/tms/accessorial-charges", query, null, false, null, cancellationToken);
+    public async IAsyncEnumerable<CursorAccessorialChargePage> ListPagesAsync(ListAccessorialChargesQuery? query = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        query ??= new();
+        while (true)
+        {
+            var page = await ListAsync(query, cancellationToken);
+            yield return page;
+            if (string.IsNullOrEmpty(page.EndCursor)) yield break;
+            query = query with { After = page.EndCursor };
+        }
+    }
+    // Add an accessorial charge (accessorial_charge:create)
+    public Task<AccessorialCharge> CreateAsync(AccessorialChargeDraft body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
+        transport.Call<AccessorialCharge>("POST", $"/api/v1/tms/accessorial-charges", null, body, true, idempotencyKey, cancellationToken);
+    // Count accessorial charges by value (accessorial_charge:read)
+    public Task<ListFacets> ListFacetsAsync(ListAccessorialChargeFacetsQuery query, CancellationToken cancellationToken = default) =>
+        transport.Call<ListFacets>("GET", $"/api/v1/tms/accessorial-charges/facets", query, null, false, null, cancellationToken);
+    // Pick an accessorial charge (accessorial_charge:read)
+    public Task<CursorAccessorialChargeOptionPage> ListOptionsAsync(ListAccessorialChargeOptionsQuery? query = null, CancellationToken cancellationToken = default) =>
+        transport.Call<CursorAccessorialChargeOptionPage>("GET", $"/api/v1/tms/accessorial-charges/select-options", query, null, false, null, cancellationToken);
+    public async IAsyncEnumerable<CursorAccessorialChargeOptionPage> ListOptionsPagesAsync(ListAccessorialChargeOptionsQuery? query = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        query ??= new();
+        while (true)
+        {
+            var page = await ListOptionsAsync(query, cancellationToken);
+            yield return page;
+            if (string.IsNullOrEmpty(page.EndCursor)) yield break;
+            query = query with { After = page.EndCursor };
+        }
+    }
+    // Read an accessorial charge (accessorial_charge:read)
+    public Task<AccessorialCharge> GetAsync(string accessorialChargeId, CancellationToken cancellationToken = default) =>
+        transport.Call<AccessorialCharge>("GET", $"/api/v1/tms/accessorial-charges/{Transport.Segment(accessorialChargeId)}", null, null, false, null, cancellationToken);
+    // Replace an accessorial charge (accessorial_charge:update)
+    public Task<AccessorialCharge> ReplaceAsync(string accessorialChargeId, AccessorialChargeReplacement body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
+        transport.Call<AccessorialCharge>("PUT", $"/api/v1/tms/accessorial-charges/{Transport.Segment(accessorialChargeId)}", null, body, true, idempotencyKey, cancellationToken);
+    // Change an accessorial charge (accessorial_charge:update)
+    public Task<AccessorialCharge> UpdateAsync(string accessorialChargeId, AccessorialChargePatch body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
+        transport.Call<AccessorialCharge>("PATCH", $"/api/v1/tms/accessorial-charges/{Transport.Segment(accessorialChargeId)}", null, body, true, idempotencyKey, cancellationToken);
+    // Edit accessorial charges (accessorial_charge:update)
+    public Task<CursorAccessorialChargePage> UpdateManyAsync(AccessorialChargeChanges body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
+        transport.Call<CursorAccessorialChargePage>("POST", $"/api/v1/tms/accessorial-charges/bulk-update", null, body, true, idempotencyKey, cancellationToken);
+}
+
 public sealed class ServiceTypesApi
 {
     private readonly Transport transport;
@@ -1137,9 +1193,21 @@ public sealed class FormulaTemplatesApi
     // Check Tariff source, run tests and preview charges (formula_template:read)
     public Task<FormulaPreview> PreviewAsync(FormulaPreviewRequest body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         transport.Call<FormulaPreview>("POST", $"/api/v1/tms/formula-templates/preview", null, body, true, idempotencyKey, cancellationToken);
+    // Compare a draft or an approved revision with recorded shipment freight (formula_template:read)
+    public Task<FormulaBacktest> BacktestAsync(string formulaTemplateId, FormulaBacktestRequest body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
+        transport.Call<FormulaBacktest>("POST", $"/api/v1/tms/formula-templates/{Transport.Segment(formulaTemplateId)}/backtest", null, body, true, idempotencyKey, cancellationToken);
     // Evaluate the active revision at the expected revision number (formula_template:read)
     public Task<FormulaPreview> EvaluateAsync(string formulaTemplateId, FormulaEvaluation body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         transport.Call<FormulaPreview>("POST", $"/api/v1/tms/formula-templates/{Transport.Segment(formulaTemplateId)}/evaluate", null, body, true, idempotencyKey, cancellationToken);
+}
+
+public sealed class ShipmentControlsApi
+{
+    private readonly Transport transport;
+    internal ShipmentControlsApi(Transport transport) => this.transport = transport;
+    // Read the shipment controls (shipment_control:read)
+    public Task<ShipmentControl> GetAsync(CancellationToken cancellationToken = default) =>
+        transport.Call<ShipmentControl>("GET", $"/api/v1/tms/shipment-controls", null, null, false, null, cancellationToken);
 }
 
 public sealed class ShipmentsApi
@@ -1163,7 +1231,7 @@ public sealed class ShipmentsApi
     // Create a shipment draft (shipment:create)
     public Task<Shipment> CreateAsync(ShipmentDraft body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         transport.Call<Shipment>("POST", $"/api/v1/tms/shipments", null, body, true, idempotencyKey, cancellationToken);
-    // Check for a bill of lading on a non-canceled shipment (shipment:read)
+    // Check whether a non-canceled shipment already uses a bill of lading (shipment:read)
     public Task<ShipmentBolCheck> CheckBolAsync(CheckShipmentBolQuery query, CancellationToken cancellationToken = default) =>
         transport.Call<ShipmentBolCheck>("GET", $"/api/v1/tms/shipments/check-bol", query, null, false, null, cancellationToken);
     // Read defaults and field requirements for a new shipment (shipment:read)
@@ -1190,6 +1258,12 @@ public sealed class ShipmentsApi
     // Record an arrival or departure at the next active stop (shipment:update)
     public Task<Shipment> RecordStopEventAsync(string shipmentId, ShipmentStopEvent body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         transport.Call<Shipment>("POST", $"/api/v1/tms/shipments/{Transport.Segment(shipmentId)}/stop-events", null, body, true, idempotencyKey, cancellationToken);
+    // Split a move at a relay point (shipment:update)
+    public Task<Shipment> SplitMoveAsync(string shipmentId, ShipmentMoveSplit body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
+        transport.Call<Shipment>("POST", $"/api/v1/tms/shipments/{Transport.Segment(shipmentId)}/splits", null, body, true, idempotencyKey, cancellationToken);
+    // Rejoin a move with the move after it (shipment:update)
+    public Task<Shipment> RejoinMovesAsync(string shipmentId, ShipmentMoveRejoin body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
+        transport.Call<Shipment>("POST", $"/api/v1/tms/shipments/{Transport.Segment(shipmentId)}/rejoins", null, body, true, idempotencyKey, cancellationToken);
     // Complete an in-transit shipment (shipment:update)
     public Task<Shipment> CompleteAsync(string shipmentId, ShipmentCompletion body, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         transport.Call<Shipment>("POST", $"/api/v1/tms/shipments/{Transport.Segment(shipmentId)}/complete", null, body, true, idempotencyKey, cancellationToken);

@@ -628,6 +628,32 @@ public enum UnitStatus
     [JsonStringEnumMemberName("Sold")] Sold,
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<ShipmentAccessorialMethod>))]
+public enum ShipmentAccessorialMethod
+{
+    [JsonStringEnumMemberName("Flat")] Flat,
+    [JsonStringEnumMemberName("PerUnit")] PerUnit,
+    [JsonStringEnumMemberName("Percentage")] Percentage,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<FormulaVersionLabel>))]
+public enum FormulaVersionLabel
+{
+    [JsonStringEnumMemberName("Stable")] Stable,
+    [JsonStringEnumMemberName("Production")] Production,
+    [JsonStringEnumMemberName("Draft")] Draft,
+    [JsonStringEnumMemberName("Testing")] Testing,
+    [JsonStringEnumMemberName("Deprecated")] Deprecated,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<ShipmentBolMode>))]
+public enum ShipmentBolMode
+{
+    [JsonStringEnumMemberName("Off")] Off,
+    [JsonStringEnumMemberName("Warn")] Warn,
+    [JsonStringEnumMemberName("Block")] Block,
+}
+
 [JsonConverter(typeof(JsonStringEnumConverter<ShipmentLifecycleStatus>))]
 public enum ShipmentLifecycleStatus
 {
@@ -830,6 +856,16 @@ public enum ShipmentStopHandling
 {
     [JsonStringEnumMemberName("Live")] Live,
     [JsonStringEnumMemberName("Drop")] Drop,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<ShipmentAccessorialUnit>))]
+public enum ShipmentAccessorialUnit
+{
+    [JsonStringEnumMemberName("Mile")] Mile,
+    [JsonStringEnumMemberName("Kilometer")] Kilometer,
+    [JsonStringEnumMemberName("Hour")] Hour,
+    [JsonStringEnumMemberName("Day")] Day,
+    [JsonStringEnumMemberName("Stop")] Stop,
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ShipmentRatingStatus>))]
@@ -4931,6 +4967,16 @@ public sealed record ListFleetCodesQuery
     public string? AggregateFilters { get; init; }
 }
 
+public sealed record Money
+{
+    [JsonPropertyName("amount")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Amount { get; init; }
+    [JsonPropertyName("currency")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required CurrencyCode Currency { get; init; }
+}
+
 public sealed record FleetCode
 {
     [JsonPropertyName("id")]
@@ -4945,9 +4991,9 @@ public sealed record FleetCode
     [JsonPropertyName("managerId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string ManagerId { get; init; }
-    [JsonPropertyName("revenueGoalCents")]
+    [JsonPropertyName("revenueGoal")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required long? RevenueGoalCents { get; init; }
+    public required Money? RevenueGoal { get; init; }
     [JsonPropertyName("deadheadGoalBps")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long? DeadheadGoalBps { get; init; }
@@ -5012,9 +5058,9 @@ public sealed record FleetCodeDraft
     [JsonPropertyName("managerId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string ManagerId { get; init; }
-    [JsonPropertyName("revenueGoalCents")]
+    [JsonPropertyName("revenueGoal")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required long? RevenueGoalCents { get; init; }
+    public required Money? RevenueGoal { get; init; }
     [JsonPropertyName("deadheadGoalBps")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long? DeadheadGoalBps { get; init; }
@@ -5062,9 +5108,9 @@ public sealed record FleetCodeReplacement
     [JsonPropertyName("managerId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string ManagerId { get; init; }
-    [JsonPropertyName("revenueGoalCents")]
+    [JsonPropertyName("revenueGoal")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required long? RevenueGoalCents { get; init; }
+    public required Money? RevenueGoal { get; init; }
     [JsonPropertyName("deadheadGoalBps")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long? DeadheadGoalBps { get; init; }
@@ -6206,6 +6252,263 @@ public sealed record TrailerChanges
     [JsonPropertyName("changes")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required TrailerChange[] Changes { get; init; }
+}
+
+public sealed record ListAccessorialChargesQuery
+{
+    [JsonPropertyName("query")]
+    public string? Query { get; init; }
+    [JsonPropertyName("limit")]
+    public long? Limit { get; init; }
+    [JsonPropertyName("count")]
+    public bool? Count { get; init; }
+    [JsonPropertyName("after")]
+    public string? After { get; init; }
+    [JsonPropertyName("sort")]
+    public string? Sort { get; init; }
+    [JsonPropertyName("fieldFilters")]
+    public string? FieldFilters { get; init; }
+    [JsonPropertyName("filterGroups")]
+    public string? FilterGroups { get; init; }
+    [JsonPropertyName("aggregateFilters")]
+    public string? AggregateFilters { get; init; }
+}
+
+public sealed record AccessorialCharge
+{
+    [JsonPropertyName("id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Id { get; init; }
+    [JsonPropertyName("code")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Code { get; init; }
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Description { get; init; }
+    [JsonPropertyName("status")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required RecordStatus Status { get; init; }
+    [JsonPropertyName("method")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentAccessorialMethod Method { get; init; }
+    [JsonPropertyName("rateUnit")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string RateUnit { get; init; }
+    [JsonPropertyName("rate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Rate { get; init; }
+    [JsonPropertyName("currency")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Currency { get; init; }
+    [JsonPropertyName("version")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Version { get; init; }
+    [JsonPropertyName("createdAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long CreatedAt { get; init; }
+    [JsonPropertyName("updatedAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long UpdatedAt { get; init; }
+}
+
+public sealed record CursorAccessorialChargePage
+{
+    [JsonPropertyName("totalCount")]
+    public long? TotalCount { get; init; }
+    [JsonPropertyName("endCursor")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string EndCursor { get; init; }
+    [JsonPropertyName("offset")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Offset { get; init; }
+    [JsonPropertyName("previousCursor")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string PreviousCursor { get; init; }
+    [JsonPropertyName("results")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required AccessorialCharge[] Results { get; init; }
+    [JsonPropertyName("count")]
+    public long? Count { get; init; }
+    [JsonPropertyName("totalCountExact")]
+    public bool? TotalCountExact { get; init; }
+    [JsonPropertyName("fuzzy")]
+    public bool? Fuzzy { get; init; }
+    [JsonPropertyName("hasNextPage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required bool HasNextPage { get; init; }
+    [JsonPropertyName("next")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Next { get; init; }
+    [JsonPropertyName("previous")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Previous { get; init; }
+}
+
+public sealed record AccessorialChargeDraft
+{
+    [JsonPropertyName("code")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Code { get; init; }
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Description { get; init; }
+    [JsonPropertyName("status")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required RecordStatus Status { get; init; }
+    [JsonPropertyName("method")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentAccessorialMethod Method { get; init; }
+    [JsonPropertyName("rateUnit")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string RateUnit { get; init; }
+    [JsonPropertyName("rate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Rate { get; init; }
+    [JsonPropertyName("currency")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Currency { get; init; }
+}
+
+public sealed record ListAccessorialChargeFacetsQuery
+{
+    [JsonPropertyName("fields")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Fields { get; init; }
+    [JsonPropertyName("query")]
+    public string? Query { get; init; }
+    [JsonPropertyName("fieldFilters")]
+    public string? FieldFilters { get; init; }
+    [JsonPropertyName("filterGroups")]
+    public string? FilterGroups { get; init; }
+}
+
+public sealed record ListAccessorialChargeOptionsQuery
+{
+    [JsonPropertyName("currency")]
+    public CurrencyCode? Currency { get; init; }
+    [JsonPropertyName("query")]
+    public string? Query { get; init; }
+    [JsonPropertyName("limit")]
+    public long? Limit { get; init; }
+    [JsonPropertyName("after")]
+    public string? After { get; init; }
+    [JsonPropertyName("ids")]
+    public string? Ids { get; init; }
+}
+
+public sealed record AccessorialChargeOption
+{
+    [JsonPropertyName("id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Id { get; init; }
+    [JsonPropertyName("label")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Label { get; init; }
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Description { get; init; }
+    [JsonPropertyName("method")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentAccessorialMethod Method { get; init; }
+    [JsonPropertyName("rateUnit")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string RateUnit { get; init; }
+    [JsonPropertyName("rate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Rate { get; init; }
+    [JsonPropertyName("currency")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Currency { get; init; }
+}
+
+public sealed record CursorAccessorialChargeOptionPage
+{
+    [JsonPropertyName("endCursor")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string EndCursor { get; init; }
+    [JsonPropertyName("offset")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Offset { get; init; }
+    [JsonPropertyName("previousCursor")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string PreviousCursor { get; init; }
+    [JsonPropertyName("results")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required AccessorialChargeOption[] Results { get; init; }
+    [JsonPropertyName("fuzzy")]
+    public bool? Fuzzy { get; init; }
+    [JsonPropertyName("hasNextPage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required bool HasNextPage { get; init; }
+    [JsonPropertyName("next")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Next { get; init; }
+    [JsonPropertyName("previous")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Previous { get; init; }
+}
+
+public sealed record AccessorialChargeReplacement
+{
+    [JsonPropertyName("code")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Code { get; init; }
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Description { get; init; }
+    [JsonPropertyName("status")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required RecordStatus Status { get; init; }
+    [JsonPropertyName("method")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentAccessorialMethod Method { get; init; }
+    [JsonPropertyName("rateUnit")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string RateUnit { get; init; }
+    [JsonPropertyName("rate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Rate { get; init; }
+    [JsonPropertyName("currency")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Currency { get; init; }
+    [JsonPropertyName("version")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Version { get; init; }
+}
+
+public sealed record AccessorialChargePatch
+{
+    [JsonPropertyName("version")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Version { get; init; }
+    [JsonPropertyName("code")]
+    public string? Code { get; init; }
+    [JsonPropertyName("description")]
+    public string? Description { get; init; }
+    [JsonPropertyName("status")]
+    public RecordStatus? Status { get; init; }
+}
+
+public sealed record AccessorialChargeChange
+{
+    [JsonPropertyName("accessorialChargeId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string AccessorialChargeId { get; init; }
+    [JsonPropertyName("version")]
+    public long? Version { get; init; }
+    [JsonPropertyName("code")]
+    public string? Code { get; init; }
+    [JsonPropertyName("description")]
+    public string? Description { get; init; }
+    [JsonPropertyName("status")]
+    public RecordStatus? Status { get; init; }
+}
+
+public sealed record AccessorialChargeChanges
+{
+    [JsonPropertyName("changes")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required AccessorialChargeChange[] Changes { get; init; }
 }
 
 public sealed record ListServiceTypesQuery
@@ -7983,6 +8286,61 @@ public sealed record RatingEntryVersions
     public required bool HasNextPage { get; init; }
 }
 
+public sealed record FormulaCoverage
+{
+    [JsonPropertyName("reached")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Reached { get; init; }
+    [JsonPropertyName("total")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Total { get; init; }
+}
+
+public sealed record FormulaTraceEvent
+{
+    [JsonPropertyName("kind")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Kind { get; init; }
+    [JsonPropertyName("display")]
+    public string? Display { get; init; }
+    [JsonPropertyName("name")]
+    public string? Name { get; init; }
+    [JsonPropertyName("label")]
+    public string? Label { get; init; }
+    [JsonPropertyName("code")]
+    [JsonConverter(typeof(OptionalConverter<string>))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> Code { get; init; }
+    [JsonPropertyName("text")]
+    public string? Text { get; init; }
+    [JsonPropertyName("message")]
+    public string? Message { get; init; }
+    [JsonPropertyName("iterations")]
+    public long? Iterations { get; init; }
+    [JsonPropertyName("index")]
+    public long? Index { get; init; }
+    [JsonPropertyName("arm")]
+    public long? Arm { get; init; }
+    [JsonPropertyName("lookup")]
+    public long? Lookup { get; init; }
+    [JsonPropertyName("taken")]
+    [JsonConverter(typeof(OptionalConverter<long?>))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<long?> Taken { get; init; }
+    [JsonPropertyName("chosen")]
+    [JsonConverter(typeof(OptionalConverter<string>))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<string?> Chosen { get; init; }
+    [JsonPropertyName("value")]
+    public JsonElement? Value { get; init; }
+    [JsonPropertyName("limit")]
+    public JsonElement? Limit { get; init; }
+    [JsonPropertyName("range")]
+    public JsonElement? Range { get; init; }
+    [JsonPropertyName("subtotal")]
+    public JsonElement? Subtotal { get; init; }
+}
+
 public sealed record RatingReference
 {
     [JsonPropertyName("kind")]
@@ -8106,16 +8464,6 @@ public sealed record FormulaTestResult
     public required string Message { get; init; }
 }
 
-public sealed record Money
-{
-    [JsonPropertyName("amount")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string Amount { get; init; }
-    [JsonPropertyName("currency")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required CurrencyCode Currency { get; init; }
-}
-
 public sealed record FormulaPreviewLine
 {
     [JsonPropertyName("label")]
@@ -8128,6 +8476,16 @@ public sealed record FormulaPreviewLine
 
 public sealed record FormulaPreview
 {
+    [JsonPropertyName("coverage")]
+    public FormulaCoverage? Coverage { get; init; }
+    [JsonPropertyName("trace")]
+    public FormulaTraceEvent[]? Trace { get; init; }
+    [JsonPropertyName("choices")]
+    public Dictionary<string, JsonElement>[]? Choices { get; init; }
+    [JsonPropertyName("lookups")]
+    public Dictionary<string, JsonElement>[]? Lookups { get; init; }
+    [JsonPropertyName("scaffold")]
+    public string? Scaffold { get; init; }
     [JsonPropertyName("references")]
     public RatingReference[]? References { get; init; }
     [JsonPropertyName("valid")]
@@ -8263,6 +8621,16 @@ public sealed record ListFormulaTemplatesQuery
     public string? AggregateFilters { get; init; }
 }
 
+public sealed record FormulaActivation
+{
+    [JsonPropertyName("revision")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Revision { get; init; }
+    [JsonPropertyName("effectiveAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long EffectiveAt { get; init; }
+}
+
 public sealed record FormulaTemplateSummary
 {
     [JsonPropertyName("id")]
@@ -8289,6 +8657,22 @@ public sealed record FormulaTemplateSummary
     [JsonPropertyName("status")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string Status { get; init; }
+    [JsonPropertyName("archived")]
+    public bool? Archived { get; init; }
+    [JsonPropertyName("sourceTemplateId")]
+    public string? SourceTemplateId { get; init; }
+    [JsonPropertyName("sourceRevision")]
+    public long? SourceRevision { get; init; }
+    [JsonPropertyName("sourceVersion")]
+    public long? SourceVersion { get; init; }
+    [JsonPropertyName("billingRevision")]
+    public long? BillingRevision { get; init; }
+    [JsonPropertyName("scheduledRevision")]
+    public long? ScheduledRevision { get; init; }
+    [JsonPropertyName("scheduledAt")]
+    public long? ScheduledAt { get; init; }
+    [JsonPropertyName("laterActivations")]
+    public FormulaActivation[]? LaterActivations { get; init; }
     [JsonPropertyName("revision")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long Revision { get; init; }
@@ -8378,6 +8762,22 @@ public sealed record FormulaTemplate
     [JsonPropertyName("status")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string Status { get; init; }
+    [JsonPropertyName("archived")]
+    public bool? Archived { get; init; }
+    [JsonPropertyName("sourceTemplateId")]
+    public string? SourceTemplateId { get; init; }
+    [JsonPropertyName("sourceRevision")]
+    public long? SourceRevision { get; init; }
+    [JsonPropertyName("sourceVersion")]
+    public long? SourceVersion { get; init; }
+    [JsonPropertyName("billingRevision")]
+    public long? BillingRevision { get; init; }
+    [JsonPropertyName("scheduledRevision")]
+    public long? ScheduledRevision { get; init; }
+    [JsonPropertyName("scheduledAt")]
+    public long? ScheduledAt { get; init; }
+    [JsonPropertyName("laterActivations")]
+    public FormulaActivation[]? LaterActivations { get; init; }
     [JsonPropertyName("revision")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long Revision { get; init; }
@@ -8420,6 +8820,10 @@ public sealed record FormulaTemplate
     [JsonPropertyName("reviewComment")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string ReviewComment { get; init; }
+    [JsonPropertyName("reviewerId")]
+    public string? ReviewerId { get; init; }
+    [JsonPropertyName("submissionNote")]
+    public string? SubmissionNote { get; init; }
 }
 
 public sealed record ListFormulaTemplateVersionsQuery
@@ -8475,6 +8879,12 @@ public sealed record FormulaTemplateRevision
     [JsonPropertyName("reviewComment")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string ReviewComment { get; init; }
+    [JsonPropertyName("reviewerId")]
+    public string? ReviewerId { get; init; }
+    [JsonPropertyName("submissionNote")]
+    public string? SubmissionNote { get; init; }
+    [JsonPropertyName("labels")]
+    public FormulaVersionLabel[]? Labels { get; init; }
 }
 
 public sealed record FormulaTemplateVersions
@@ -8534,8 +8944,91 @@ public sealed record FormulaReferences
     public required FormulaReferencesItemsItem[] Items { get; init; }
 }
 
+public sealed record FormulaHoliday
+{
+    [JsonPropertyName("date")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Date { get; init; }
+    [JsonPropertyName("name")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Name { get; init; }
+}
+
+public sealed record FormulaAccessorial
+{
+    [JsonPropertyName("code")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Code { get; init; }
+    [JsonPropertyName("quantity")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Quantity { get; init; }
+}
+
+public sealed record FormulaCommodity
+{
+    [JsonPropertyName("name")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Name { get; init; }
+    [JsonPropertyName("weight")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Weight { get; init; }
+    [JsonPropertyName("pieces")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Pieces { get; init; }
+    [JsonPropertyName("length")]
+    public string? Length { get; init; }
+    [JsonPropertyName("width")]
+    public string? Width { get; init; }
+    [JsonPropertyName("height")]
+    public string? Height { get; init; }
+    [JsonPropertyName("freightClass")]
+    public string? FreightClass { get; init; }
+    [JsonPropertyName("hazmat")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required bool Hazmat { get; init; }
+    [JsonPropertyName("stackable")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required bool Stackable { get; init; }
+}
+
+public sealed record FormulaSupplement
+{
+    [JsonPropertyName("fuelPrice")]
+    public string? FuelPrice { get; init; }
+    [JsonPropertyName("fuelPriceDate")]
+    public string? FuelPriceDate { get; init; }
+    [JsonPropertyName("fuelIndex")]
+    public string? FuelIndex { get; init; }
+    [JsonPropertyName("originZones")]
+    public string[]? OriginZones { get; init; }
+    [JsonPropertyName("destinationZones")]
+    public string[]? DestinationZones { get; init; }
+    [JsonPropertyName("holidays")]
+    public FormulaHoliday[]? Holidays { get; init; }
+    [JsonPropertyName("mode")]
+    public string? Mode { get; init; }
+    [JsonPropertyName("sellTotal")]
+    public string? SellTotal { get; init; }
+    [JsonPropertyName("accessorials")]
+    public FormulaAccessorial[]? Accessorials { get; init; }
+    [JsonPropertyName("commodities")]
+    public FormulaCommodity[]? Commodities { get; init; }
+}
+
 public sealed record FormulaPreviewRequest
 {
+    [JsonPropertyName("sampleDate")]
+    public string? SampleDate { get; init; }
+    [JsonPropertyName("supplement")]
+    public FormulaSupplement? Supplement { get; init; }
+    [JsonPropertyName("shipmentId")]
+    public string? ShipmentId { get; init; }
+    [JsonPropertyName("shipmentVersion")]
+    public long? ShipmentVersion { get; init; }
+    [JsonPropertyName("trace")]
+    public bool? Trace { get; init; }
+    [JsonPropertyName("testName")]
+    public string? TestName { get; init; }
     [JsonPropertyName("savedId")]
     public string? SavedId { get; init; }
     [JsonPropertyName("savedVersion")]
@@ -8563,8 +9056,106 @@ public sealed record FormulaPreviewRequest
     public FormulaInput[]? Inputs { get; init; }
 }
 
+public sealed record FormulaBacktestRow
+{
+    [JsonPropertyName("shipmentId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string ShipmentId { get; init; }
+    [JsonPropertyName("proNumber")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string ProNumber { get; init; }
+    [JsonPropertyName("revision")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Revision { get; init; }
+    [JsonPropertyName("adjusted")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required bool Adjusted { get; init; }
+    [JsonPropertyName("current")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Money Current { get; init; }
+    [JsonPropertyName("candidate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Money? Candidate { get; init; }
+    [JsonPropertyName("delta")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Money? Delta { get; init; }
+    [JsonPropertyName("reason")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Reason { get; init; }
+    [JsonPropertyName("refused")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required bool Refused { get; init; }
+    [JsonPropertyName("lines")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required FormulaPreviewLine[] Lines { get; init; }
+    [JsonPropertyName("distance")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Distance { get; init; }
+    [JsonPropertyName("weight")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Weight { get; init; }
+}
+
+public sealed record FormulaBacktest
+{
+    [JsonPropertyName("results")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required FormulaBacktestRow[] Results { get; init; }
+    [JsonPropertyName("checked")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Checked { get; init; }
+    [JsonPropertyName("truncated")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required bool Truncated { get; init; }
+    [JsonPropertyName("rated")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Rated { get; init; }
+    [JsonPropertyName("increased")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Increased { get; init; }
+    [JsonPropertyName("decreased")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Decreased { get; init; }
+    [JsonPropertyName("current")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Money Current { get; init; }
+    [JsonPropertyName("candidate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Money Candidate { get; init; }
+    [JsonPropertyName("delta")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Money Delta { get; init; }
+}
+
+public sealed record FormulaBacktestRequest
+{
+    [JsonPropertyName("source")]
+    public string? Source { get; init; }
+    [JsonPropertyName("revision")]
+    public long? Revision { get; init; }
+    [JsonPropertyName("savedVersion")]
+    public long? SavedVersion { get; init; }
+    [JsonPropertyName("country")]
+    public string? Country { get; init; }
+    [JsonPropertyName("currency")]
+    public CurrencyCode? Currency { get; init; }
+    [JsonPropertyName("distanceUnit")]
+    public string? DistanceUnit { get; init; }
+    [JsonPropertyName("weightUnit")]
+    public string? WeightUnit { get; init; }
+    [JsonPropertyName("limit")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Limit { get; init; }
+}
+
 public sealed record FormulaEvaluation
 {
+    [JsonPropertyName("shipmentId")]
+    public string? ShipmentId { get; init; }
+    [JsonPropertyName("shipmentVersion")]
+    public long? ShipmentVersion { get; init; }
+    [JsonPropertyName("supplement")]
+    public FormulaSupplement? Supplement { get; init; }
     [JsonPropertyName("revision")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long Revision { get; init; }
@@ -8575,6 +9166,39 @@ public sealed record FormulaEvaluation
     public string? Weight { get; init; }
     [JsonPropertyName("inputs")]
     public FormulaInput[]? Inputs { get; init; }
+}
+
+public sealed record ShipmentWeight
+{
+    [JsonPropertyName("value")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Value { get; init; }
+    [JsonPropertyName("unit")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required WeightUnit Unit { get; init; }
+}
+
+public sealed record ShipmentControl
+{
+    [JsonPropertyName("id")]
+    public string? Id { get; init; }
+    [JsonPropertyName("duplicateBolCheck")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentBolMode DuplicateBolCheck { get; init; }
+    [JsonPropertyName("maxFreightWeight")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentWeight? MaxFreightWeight { get; init; }
+    [JsonPropertyName("autoCancelEnabled")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required bool AutoCancelEnabled { get; init; }
+    [JsonPropertyName("autoCancelAfterDays")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long AutoCancelAfterDays { get; init; }
+    [JsonPropertyName("version")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Version { get; init; }
+    [JsonPropertyName("updatedAt")]
+    public long? UpdatedAt { get; init; }
 }
 
 public sealed record ListShipmentsQuery
@@ -8811,16 +9435,6 @@ public sealed record ShipmentJurisdictionDistance
     public string? DistanceProfileId { get; init; }
 }
 
-public sealed record ShipmentWeight
-{
-    [JsonPropertyName("value")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string Value { get; init; }
-    [JsonPropertyName("unit")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required WeightUnit Unit { get; init; }
-}
-
 public sealed record ShipmentTemperature
 {
     [JsonPropertyName("value")]
@@ -8909,6 +9523,9 @@ public sealed record ShipmentMove
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string Id { get; init; }
+    [JsonPropertyName("number")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Number { get; init; }
     [JsonPropertyName("version")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long Version { get; init; }
@@ -8963,6 +9580,26 @@ public sealed record ShipmentMove
     [JsonPropertyName("stops")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required ShipmentStop[] Stops { get; init; }
+}
+
+public sealed record ShipmentAccessorial
+{
+    [JsonPropertyName("code")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Code { get; init; }
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Description { get; init; }
+    [JsonPropertyName("method")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentAccessorialMethod Method { get; init; }
+    [JsonPropertyName("rate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Rate { get; init; }
+    [JsonPropertyName("quantity")]
+    public string? Quantity { get; init; }
+    [JsonPropertyName("rateUnit")]
+    public ShipmentAccessorialUnit? RateUnit { get; init; }
 }
 
 public sealed record ShipmentLength
@@ -9131,8 +9768,9 @@ public sealed record ShipmentCancellation
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required ShipmentLifecycleStatus PreviousStatus { get; init; }
     [JsonPropertyName("canceledBy")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string CanceledBy { get; init; }
+    public string? CanceledBy { get; init; }
+    [JsonPropertyName("canceledBySystem")]
+    public string? CanceledBySystem { get; init; }
     [JsonPropertyName("canceledAt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long CanceledAt { get; init; }
@@ -9295,6 +9933,9 @@ public sealed record Shipment
     [JsonPropertyName("moves")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required ShipmentMove[] Moves { get; init; }
+    [JsonPropertyName("accessorials")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentAccessorial[] Accessorials { get; init; }
     [JsonPropertyName("freight")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required ShipmentFreight Freight { get; init; }
@@ -9322,6 +9963,9 @@ public sealed record Shipment
     [JsonPropertyName("billedAt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long? BilledAt { get; init; }
+    [JsonPropertyName("reinstatedAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long? ReinstatedAt { get; init; }
     [JsonPropertyName("statusChangedAt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long StatusChangedAt { get; init; }
@@ -9479,17 +10123,15 @@ public sealed record ShipmentFreightInput
 public sealed record ShipmentDraft
 {
     [JsonPropertyName("serviceTypeId")]
-    [JsonConverter(typeof(OptionalConverter<string>))]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public Optional<string?> ServiceTypeId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string ServiceTypeId { get; init; }
     [JsonPropertyName("shipmentTypeId")]
     [JsonConverter(typeof(OptionalConverter<string>))]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> ShipmentTypeId { get; init; }
     [JsonPropertyName("customerId")]
-    [JsonConverter(typeof(OptionalConverter<string>))]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public Optional<string?> CustomerId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string CustomerId { get; init; }
     [JsonPropertyName("billToCustomerId")]
     [JsonConverter(typeof(OptionalConverter<string>))]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -9519,7 +10161,10 @@ public sealed record ShipmentDraft
     [JsonPropertyName("operatingContext")]
     public ShipmentOperatingDefaults? OperatingContext { get; init; }
     [JsonPropertyName("moves")]
-    public ShipmentMoveInput[]? Moves { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentMoveInput[] Moves { get; init; }
+    [JsonPropertyName("accessorials")]
+    public ShipmentAccessorial[]? Accessorials { get; init; }
     [JsonPropertyName("freight")]
     public ShipmentFreightInput? Freight { get; init; }
 }
@@ -9540,6 +10185,12 @@ public sealed record ShipmentBolCheck
     [JsonPropertyName("proNumber")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string? ProNumber { get; init; }
+    [JsonPropertyName("shipmentId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? ShipmentId { get; init; }
+    [JsonPropertyName("mode")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentBolMode Mode { get; init; }
 }
 
 public sealed record ShipmentDefaultsResponse
@@ -9658,6 +10309,9 @@ public sealed record ShipmentDefaultsResponse
     [JsonPropertyName("moves")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required ShipmentMove[] Moves { get; init; }
+    [JsonPropertyName("accessorials")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentAccessorial[] Accessorials { get; init; }
     [JsonPropertyName("freight")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required ShipmentFreight Freight { get; init; }
@@ -9685,6 +10339,9 @@ public sealed record ShipmentDefaultsResponse
     [JsonPropertyName("billedAt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long? BilledAt { get; init; }
+    [JsonPropertyName("reinstatedAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long? ReinstatedAt { get; init; }
     [JsonPropertyName("statusChangedAt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long StatusChangedAt { get; init; }
@@ -9709,17 +10366,15 @@ public sealed record ListShipmentFacetsQuery
 public sealed record ShipmentReplacement
 {
     [JsonPropertyName("serviceTypeId")]
-    [JsonConverter(typeof(OptionalConverter<string>))]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public Optional<string?> ServiceTypeId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string ServiceTypeId { get; init; }
     [JsonPropertyName("shipmentTypeId")]
     [JsonConverter(typeof(OptionalConverter<string>))]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Optional<string?> ShipmentTypeId { get; init; }
     [JsonPropertyName("customerId")]
-    [JsonConverter(typeof(OptionalConverter<string>))]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public Optional<string?> CustomerId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string CustomerId { get; init; }
     [JsonPropertyName("billToCustomerId")]
     [JsonConverter(typeof(OptionalConverter<string>))]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -9753,6 +10408,8 @@ public sealed record ShipmentReplacement
     public ShipmentOperatingDefaults? OperatingContext { get; init; }
     [JsonPropertyName("moves")]
     public ShipmentMoveInput[]? Moves { get; init; }
+    [JsonPropertyName("accessorials")]
+    public ShipmentAccessorial[]? Accessorials { get; init; }
     [JsonPropertyName("freight")]
     public ShipmentFreightInput? Freight { get; init; }
 }
@@ -9793,6 +10450,58 @@ public sealed record ShipmentStopEvent
     public required long OccurredAt { get; init; }
 }
 
+public sealed record ShipmentMoveSplit
+{
+    [JsonPropertyName("version")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Version { get; init; }
+    [JsonPropertyName("moveId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string MoveId { get; init; }
+    [JsonPropertyName("after")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string After { get; init; }
+    [JsonPropertyName("locationId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string LocationId { get; init; }
+    [JsonPropertyName("country")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required OperatingMarket Country { get; init; }
+    [JsonPropertyName("timezone")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string Timezone { get; init; }
+    [JsonPropertyName("dropAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long DropAt { get; init; }
+    [JsonPropertyName("dropUntil")]
+    [JsonConverter(typeof(OptionalConverter<long?>))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<long?> DropUntil { get; init; }
+    [JsonPropertyName("pickupAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long PickupAt { get; init; }
+    [JsonPropertyName("pickupUntil")]
+    [JsonConverter(typeof(OptionalConverter<long?>))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Optional<long?> PickupUntil { get; init; }
+    [JsonPropertyName("dropHandling")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentStopHandling DropHandling { get; init; }
+    [JsonPropertyName("pickupHandling")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required ShipmentStopHandling PickupHandling { get; init; }
+}
+
+public sealed record ShipmentMoveRejoin
+{
+    [JsonPropertyName("version")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required long Version { get; init; }
+    [JsonPropertyName("moveId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string MoveId { get; init; }
+}
+
 public sealed record ShipmentCompletion
 {
     [JsonPropertyName("version")]
@@ -9822,6 +10531,15 @@ public sealed record ShipmentFormulaRate
     public required ShipmentDistance Distance { get; init; }
     [JsonPropertyName("inputs")]
     public FormulaInput[]? Inputs { get; init; }
+    [JsonPropertyName("supplement")]
+    public FormulaSupplement? Supplement { get; init; }
+}
+
+public sealed record ShipmentManualRateCharges
+{
+    [JsonPropertyName("freight")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Money Freight { get; init; }
 }
 
 public sealed record ShipmentManualRate
@@ -9831,7 +10549,7 @@ public sealed record ShipmentManualRate
     public required long Version { get; init; }
     [JsonPropertyName("charges")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required ShipmentCharges Charges { get; init; }
+    public required ShipmentManualRateCharges Charges { get; init; }
     [JsonPropertyName("overrideReason")]
     public string? OverrideReason { get; init; }
 }
